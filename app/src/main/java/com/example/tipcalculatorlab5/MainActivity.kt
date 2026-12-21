@@ -32,6 +32,14 @@ fun TipCalculatorScreen() {
     var dishesCount by remember { mutableStateOf("") }
     var tipPercent by remember { mutableStateOf(0f) }
     var selectedDiscount by remember { mutableStateOf(0) }
+    val count = dishesCount.toIntOrNull() ?: 0
+    selectedDiscount = when {
+        count in 1..2 -> 3
+        count in 3..5 -> 5
+        count in 6..10 -> 7
+        count > 10 -> 10
+        else -> 0
+    }
 
     Column(
         modifier = Modifier
