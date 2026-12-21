@@ -3,45 +3,114 @@ package com.example.tipcalculatorlab5
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.tipcalculatorlab5.ui.theme.TipCalculatorLab5Theme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            TipCalculatorLab5Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            TipCalculatorScreen()
+        }
+    }
+}
+
+@Composable
+fun TipCalculatorScreen() {
+    var orderSum by remember { mutableStateOf("") }
+    var dishesCount by remember { mutableStateOf("") }
+    var tipPercent by remember { mutableStateOf(0f) }
+    var selectedDiscount by remember { mutableStateOf(0) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFE0E0E0))
+            .padding(24.dp)
+    ) {
+        // Сумма заказа
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(top = 16.dp)
+        ) {
+            Text(text = "Сумма заказа: ", fontSize = 14.sp, color = Color.Black)
+            BasicTextField(
+                value = orderSum,
+                onValueChange = { orderSum = it },
+                textStyle = TextStyle(color = Color.Black, fontSize = 14.sp),
+                modifier = Modifier
+                    .width(160.dp)
+                    .background(Color(0xFFFFC0CB))
+                    .padding(6.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Количество блюд
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = "Количество блюд: ", fontSize = 14.sp, color = Color.Black)
+            BasicTextField(
+                value = dishesCount,
+                onValueChange = { dishesCount = it },
+                textStyle = TextStyle(color = Color.Black, fontSize = 14.sp),
+                modifier = Modifier
+                    .width(70.dp)
+                    .background(Color(0xFFFFC0CB))
+                    .padding(6.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Чаевые (слайдер)
+        Text(text = "Чаевые:", fontSize = 12.sp, color = Color.Black)
+        Slider(
+            value = tipPercent,
+            onValueChange = { tipPercent = it },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(text = "0", fontSize = 18.sp, color = Color.Black)
+            Text(text = "25", fontSize = 18.sp, color = Color.Black)
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Скидка и радиокнопки
+        Row(verticalAlignment = Alignment.Top) {
+            Text(text = "Скидка:", fontSize = 22.sp, color = Color.Black)
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceAround
+            ) {
+                RadioItem("3%", selectedDiscount == 3)
+                RadioItem("5%", selectedDiscount == 5)
+                RadioItem("7%", selectedDiscount == 7)
+                RadioItem("10%", selectedDiscount == 10)
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TipCalculatorLab5Theme {
-        Greeting("Android")
+fun RadioItem(label: String, selected: Boolean) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        RadioButton(selected = selected, onClick = {})
+        Text(text = label, fontSize = 18.sp, color = Color.Black)
     }
 }
