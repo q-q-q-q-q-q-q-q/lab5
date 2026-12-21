@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,7 +47,8 @@ fun TipCalculatorScreen() {
             Text(text = "Сумма заказа: ", fontSize = 14.sp, color = Color.Black)
             BasicTextField(
                 value = orderSum,
-                onValueChange = { orderSum = it },
+                onValueChange = { dishesCount = it.filter { ch -> ch.isDigit() } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 textStyle = TextStyle(color = Color.Black, fontSize = 14.sp),
                 modifier = Modifier
                     .width(160.dp)
@@ -76,6 +79,7 @@ fun TipCalculatorScreen() {
         Text(text = "Чаевые:", fontSize = 12.sp, color = Color.Black)
         Slider(
             value = tipPercent,
+            valueRange = 0f..25f,
             onValueChange = { tipPercent = it },
             modifier = Modifier.fillMaxWidth()
         )
