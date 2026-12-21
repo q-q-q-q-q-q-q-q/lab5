@@ -32,8 +32,9 @@ fun TipCalculatorScreen() {
     var dishesCount by remember { mutableStateOf("") }
     var tipPercent by remember { mutableStateOf(0f) }
 
-    // Скидка вычисляется программно от количества блюд
     val count = dishesCount.toIntOrNull() ?: 0
+
+    // Программный выбор скидки по количеству блюд
     val selectedDiscount = when {
         count in 1..2 -> 3
         count in 3..5 -> 5
@@ -41,6 +42,12 @@ fun TipCalculatorScreen() {
         count > 10 -> 10
         else -> 0
     }
+
+    // Расчёт
+    val sum = orderSum.toDoubleOrNull() ?: 0.0
+    val sumWithDiscount = sum * (1 - selectedDiscount / 100.0)
+    val tipAmount = sumWithDiscount * (tipPercent / 100.0)
+    val total = sumWithDiscount + tipAmount
 
     Column(
         modifier = Modifier
@@ -85,8 +92,8 @@ fun TipCalculatorScreen() {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Чаевые (слайдер 0..25)
-        Text(text = "Чаевые:", fontSize = 12.sp, color = Color.Black)
+        // Чаевые
+        Text(text = "Чаевые: ${tipPercent.toInt()}%", fontSize = 12.sp, color = Color.Black)
         Slider(
             value = tipPercent,
             valueRange = 0f..25f,
@@ -103,7 +110,7 @@ fun TipCalculatorScreen() {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Скидка и радиокнопки (только программный выбор)
+        // Скидка и радиокнопки
         Row(verticalAlignment = Alignment.Top) {
             Text(text = "Скидка:", fontSize = 22.sp, color = Color.Black)
             Spacer(modifier = Modifier.width(16.dp))
@@ -118,6 +125,20 @@ fun TipCalculatorScreen() {
                 RadioItem("10%", selectedDiscount == 10)
             }
         }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // решил вывести, а то чето ваще странно
+        Text(
+            text = "Чаевые: ${"%.2f".format(tipAmount)}",
+            fontSize = 16.sp,
+            color = Color.Black
+        )
+        Text(
+            text = "Итого: ${"%.2f".format(total)}",
+            fontSize = 20.sp,
+            color = Color.Black
+        )
     }
 }
 
