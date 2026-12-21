@@ -6,16 +6,16 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,9 +31,10 @@ fun TipCalculatorScreen() {
     var orderSum by remember { mutableStateOf("") }
     var dishesCount by remember { mutableStateOf("") }
     var tipPercent by remember { mutableStateOf(0f) }
-    var selectedDiscount by remember { mutableStateOf(0) }
+
+    // Скидка вычисляется программно от количества блюд
     val count = dishesCount.toIntOrNull() ?: 0
-    selectedDiscount = when {
+    val selectedDiscount = when {
         count in 1..2 -> 3
         count in 3..5 -> 5
         count in 6..10 -> 7
@@ -55,8 +56,8 @@ fun TipCalculatorScreen() {
             Text(text = "Сумма заказа: ", fontSize = 14.sp, color = Color.Black)
             BasicTextField(
                 value = orderSum,
-                onValueChange = { dishesCount = it.filter { ch -> ch.isDigit() } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                onValueChange = { orderSum = it },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 textStyle = TextStyle(color = Color.Black, fontSize = 14.sp),
                 modifier = Modifier
                     .width(160.dp)
@@ -72,7 +73,8 @@ fun TipCalculatorScreen() {
             Text(text = "Количество блюд: ", fontSize = 14.sp, color = Color.Black)
             BasicTextField(
                 value = dishesCount,
-                onValueChange = { dishesCount = it },
+                onValueChange = { dishesCount = it.filter { ch -> ch.isDigit() } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 textStyle = TextStyle(color = Color.Black, fontSize = 14.sp),
                 modifier = Modifier
                     .width(70.dp)
@@ -83,7 +85,7 @@ fun TipCalculatorScreen() {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Чаевые (слайдер)
+        // Чаевые (слайдер 0..25)
         Text(text = "Чаевые:", fontSize = 12.sp, color = Color.Black)
         Slider(
             value = tipPercent,
@@ -101,7 +103,7 @@ fun TipCalculatorScreen() {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Скидка и радиокнопки
+        // Скидка и радиокнопки (только программный выбор)
         Row(verticalAlignment = Alignment.Top) {
             Text(text = "Скидка:", fontSize = 22.sp, color = Color.Black)
             Spacer(modifier = Modifier.width(16.dp))
@@ -122,7 +124,7 @@ fun TipCalculatorScreen() {
 @Composable
 fun RadioItem(label: String, selected: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        RadioButton(selected = selected, onClick = {})
+        RadioButton(selected = selected, onClick = null)
         Text(text = label, fontSize = 18.sp, color = Color.Black)
     }
 }
